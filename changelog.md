@@ -6,6 +6,13 @@ A powerful yet simple migration tool, BtW Importer helps you seamlessly transfer
 
 
 ## Changelog
+### 4.3.4
+- Updated: GitHub updater now using v6 of `Plugin Update Checker` instead of v5. The updater also moved to a separate files.
+- Compatibility: Checked with WordPress 7.2.x.
+- Added: Option to keep the uploaded `.atom` or `.xml` export file after import. The file is now deleted by default when the import completes.
+- Fixed: Prevented repeated batch requests from processing posts again after an import has completed.
+- Fixed: Added missing translator comment for a plural string with placeholders.
+
 ### 4.3.3
 - Changed: Now you can delete single redirect URL instead purging all redirect url at once.
 - Fixed: Redirect loop when the old permalink and new permalink are exact match. Credit: [Alessandro Aili](https://www.alessandroaili.it/blog/wordpress/migrare-da-blogger-a-wordpress/)

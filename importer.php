@@ -27,7 +27,7 @@ class btw_importer_Importer {
     public function enqueue_scripts($hook) {
         if ($hook !== 'toplevel_page_btw-importer') return;
         wp_enqueue_script('btw-importer-lottie', plugin_dir_url(__FILE__).'assets/lottie.min.js', [], '5.12.2', true);
-        wp_enqueue_script('btw-importer', plugin_dir_url(__FILE__).'btw-importer.js', ['jquery', 'btw-importer-lottie'], '4.3.3', true);
+        wp_enqueue_script('btw-importer', plugin_dir_url(__FILE__).'btw-importer.js', ['jquery', 'btw-importer-lottie'], '4.3.4', true);
         wp_enqueue_style('btw-importer-style', plugin_dir_url(__FILE__).'btw-importer-style.css', [], '4.3.3');
 
         wp_localize_script('btw-importer', 'btw_importer', [
@@ -175,6 +175,16 @@ class btw_importer_Importer {
                                 </span>
                             </label>
                         </div>
+
+                        <div class="btw_importer_advanced_option">
+                            <label class="btw_importer_conversion_label" for="btw_importer_keep_export_file">
+                                <input type="checkbox" id="btw_importer_keep_export_file" class="btw_importer_checkbox">
+                                <span>
+                                    <strong>Keep uploaded export file</strong>
+                                    <small>Keep the uploaded .atom or .xml file on the website after import. By default, the file is deleted when import completes.</small>
+                                </span>
+                            </label>
+                        </div>
                     </div>
                 </div>
 
@@ -265,13 +275,6 @@ class btw_importer_Importer {
         $file_extension = strtolower(pathinfo(sanitize_file_name($_FILES['file']['name']), PATHINFO_EXTENSION));
         if (!in_array($file_extension, $allowed_extensions, true)) {
             wp_send_json_error('Invalid file type. Only .xml and .atom files are allowed.');
-        }
-        
-        // Clean old temp files first
-        $upload_dir = wp_upload_dir();
-        $btw_importer_temp_dir = $upload_dir['basedir'] . '/btw-importer-temp/';
-        if (file_exists($btw_importer_temp_dir)) {
-            $this->clean_temp_folder($btw_importer_temp_dir);
         }
         
         // Custom upload handler for temp directory - add filters temporarily
@@ -409,7 +412,8 @@ class btw_importer_Importer {
             'total' => count($posts),
             'processed' => 0,
             'status' => 'ready',
-            'start_time' => null
+            'start_time' => null,
+            'source_file' => $filepath
         ], false);
         
         $post_count = count(array_filter($posts, function($p) { return $p['post_type'] === 'post'; }));
@@ -432,6 +436,15 @@ class btw_importer_Importer {
         $convert_blocks = !empty($_POST['convertBlocks']);
         
         $status = get_option('btw_importer_status');
+
+        if ($status['status'] === 'completed') {
+            wp_send_json_success([
+                'processed' => $status['processed'],
+                'total' => $status['total'],
+                'status' => 'completed',
+                'results' => []
+            ]);
+        }
         
         if ($status['status'] === 'paused') {
             wp_send_json_error('Import is paused');
@@ -439,6 +452,10 @@ class btw_importer_Importer {
         
         if (!$status['start_time']) {
             $status['start_time'] = time();
+            $status['keep_export_file'] = !empty($_POST['keepExportFile']);
+            if (!isset($status['source_file'])) {
+                $status['source_file'] = get_transient('btw_importer_current_file');
+            }
             update_option('btw_importer_status', $status, false);
         }
         
@@ -459,6 +476,15 @@ class btw_importer_Importer {
         // Cleanup after finished
         if ($status['status'] === 'completed') {
             delete_transient('btw_importer_image_cache');
+            $source_file = $status['source_file'] ?? false;
+            if (empty($status['keep_export_file']) && $source_file && is_file($source_file)) {
+                wp_delete_file($source_file);
+            }
+            if ($source_file && get_transient('btw_importer_current_file') === $source_file) {
+                delete_transient('btw_importer_current_file');
+            }
+            unset($status['source_file']);
+            update_option('btw_importer_status', $status, false);
         }
         
         wp_send_json_success([
@@ -846,18 +872,6 @@ foreach ($btw_importer_image_by_basename as $basename => $img_url) {
         return 'publish';
     }
 
-    private function clean_temp_folder($dir) {
-        $files = glob($dir . 'import_*');
-        if (!$files) {
-            return;
-        }
-        $now = time();
-        foreach ($files as $file) {
-            if (is_file($file) && ($now - filemtime($file)) >= DAY_IN_SECONDS) {
-                wp_delete_file($file);
-            }
-        }
-    }
 }
 
 new btw_importer_Importer();

@@ -3,7 +3,7 @@
 Plugin Name:        [Beta] BtW Importer - Free Blogger/Blogspot Migration
 Plugin URI:         https://github.com/mnasikin/btw-importer
 Description:        Simple yet powerful plugin to Migrate Blogger to WordPress in one click for free. Import .atom from Google Takeout and the plugin will migrate your content.
-Version:            4.3.3
+Version:            4.3.4
 Author:             M. Nasikin
 Author URI:         https://github.com/mnasikin/
 License:            GPLv3
@@ -18,18 +18,10 @@ if (!defined('ABSPATH'))
     exit;
 
 // updater
-require 'updater/plugin-update-checker.php';
-use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
-
-$btw_importer_updater_folder = basename(dirname(__FILE__));
-
-$myUpdateChecker = PucFactory::buildUpdateChecker(
-    'https://github.com/mnasikin/btw-importer/',
-    __FILE__,
-    $btw_importer_updater_folder
-);
-$myUpdateChecker->getVcsApi()->enableReleaseAssets();
-$myUpdateChecker->setAuthentication('');
+$updater = __DIR__ . '/btw-importer-loader.php';
+if ( file_exists( $updater ) ) {
+    require_once $updater;
+}
 // end updater
 
 function btw_importer_include_files()
