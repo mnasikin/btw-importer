@@ -167,6 +167,7 @@ class btw_importer_Redirect_Log {
                 '<div class="notice notice-success is-dismissible"><p>%s</p></div>',
                 esc_html(
                     sprintf(
+                        /* translators: %d: number of deleted redirect records. */
                         _n( '%d redirect record deleted.', '%d redirect records deleted.', $deleted, 'btw-importer' ),
                         $deleted
                     )
@@ -286,7 +287,7 @@ class btw_importer_Redirect_Log {
 
         echo '<form method="post" class="btw_importer_clear_form" onsubmit="return confirm(\'' . esc_js( __( 'Are you sure you want to clear the entire redirect log?', 'btw-importer' ) ) . '\');">';
         echo '<input type="hidden" name="btw_importer_clear_log_nonce" value="' . esc_attr( $clear_nonce ) . '" />';
-        echo '<button type="submit" class="button btw_importer_clear_btn"><span class="dashicons dashicons-trash"></span> ' . esc_attr__( 'Clear Log', 'btw-importer' ) . '</button>';
+        echo '<button type="submit" class="button btw_importer_clear_btn"><span class="dashicons dashicons-trash"></span> ' . esc_attr__( 'Clear All Redirects', 'btw-importer' ) . '</button>';
         echo '</form>';
         
         echo '</div>';
@@ -400,10 +401,10 @@ class btw_importer_Redirect_Log {
 					var boxes = document.querySelectorAll( ".btw_importer_record_check:checked" );
 					if ( ! boxes.length ) {
 						event.preventDefault();
-						window.alert( ' . $none_selected . ' );
+						window.alert( "' . esc_js( $none_selected ) . '" );
 						return;
 					}
-					if ( ! window.confirm( ' . $confirm_delete . ' ) ) {
+					if ( ! window.confirm( "' . esc_js( $confirm_delete ) . '" ) ) {
 						event.preventDefault();
 					}
 				} );

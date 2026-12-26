@@ -440,7 +440,8 @@ jQuery(document).ready(function ($) {
             nonce: btw_importer.nonce,
             batchSize: $('input[name="btw_importer_batch_size"]:checked').val() || 3,
             author_id: authorId,
-            convertBlocks: $('#btw_importer_convert_blocks').is(':checked') ? 1 : 0
+            convertBlocks: $('#btw_importer_convert_blocks').is(':checked') ? 1 : 0,
+            keepExportFile: $('#btw_importer_keep_export_file').is(':checked') ? 1 : 0
         }, function (response) {
             if (response.success) {
                 const data = response.data;

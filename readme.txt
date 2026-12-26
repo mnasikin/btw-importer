@@ -2,8 +2,8 @@
 Contributors: silversh  
 Tags: blogger, blogspot, blogger importer, blogspot importer, import blogspot  
 Requires at least: 6.8.0  
-Tested up to: 7.1.2  
-Stable tag: 4.3.3  
+Tested up to: 7.2  
+Stable tag: 4.3.4  
 Requires PHP: 8.1  
 License: GPLv3  
 License URI: https://www.gnu.org/licenses/gpl-3.0.html  
@@ -69,6 +69,13 @@ Make sure to check your content after you import contents. Also, this plugin doe
 1. Preview of the import process interface
 
 == Changelog ==
+
+= 4.3.4 =
+* Updated: GitHub updater now uses v6 of `Plugin Update Checker` instead of v5. The updater has also been moved to separate files.
+* Compatibility: Checked with WordPress 7.2.x.
+* Added: Option to keep the uploaded `.atom` or `.xml` export file after import. By default, the file is now deleted when the import completes.
+* Fixed: Prevented repeated batch requests from processing posts again after an import has completed.
+* Fixed: Added missing translator comment for a plural string with placeholders.
 
 = 4.3.3 =
 * Changed: Now you can delete single redirect URL instead purging all redirect url at once.
@@ -181,5 +188,5 @@ Make sure to check your content after you import contents. Also, this plugin doe
 * Sanitized content with `wp_kses_post()`
 
 == Upgrade Notice ==
-= 4.3.3 =
+= 4.3.4 =
  Please check the changelog tab to check what's new.
